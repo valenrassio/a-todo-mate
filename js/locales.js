@@ -36,6 +36,10 @@
     await script(MAPLIBRE + '.js');
     await script('js/mapa-estilo.js');
 
+    // El nombre del pueblo cae justo debajo del local de Becerra y lo tapa el marcador: se saca (la sección ya dice Merlo).
+    const sinMerlo = ['!', ['in', 'Merlo', ['coalesce', ['get', 'name:latin'], ['get', 'name'], '']]];
+    ESTILO_MAPA.layers.filter((l) => /^label_(city|town|village|other)/.test(l.id)).forEach((l) => { l.filter = l.filter ? ['all', l.filter, sinMerlo] : sinMerlo; });
+
     const limites = new maplibregl.LngLatBounds();
     DATOS.locales.forEach((l) => limites.extend(l.ubicacion));
     const mapa = new maplibregl.Map({

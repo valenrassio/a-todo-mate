@@ -287,7 +287,7 @@ dialog::backdrop { background: rgb(0 0 0 / .7); }
   .promo-mates { flex-wrap: wrap; gap: 10px; margin: 16px 0; }
   .promo-mates button { flex-basis: calc(50% - 5px); }
   .promo-mates img { aspect-ratio: 3 / 2; margin-bottom: 6px; }
-  .pie { grid-template-columns: 1fr; gap: 24px; }
+  .pie { grid-template-columns: 1fr; gap: 24px; padding-bottom: 80px; } /* lo justo para que el botón de WhatsApp no tape el último link */
 }
 @media (max-width: 480px) {
   .menu, .mas { font-size: 17px; }
