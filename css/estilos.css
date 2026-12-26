@@ -136,9 +136,8 @@ h3 { font-weight: 600; font-size: 20px; line-height: 1.25; }
 .alreves img { order: 1; }
 .alreves div { justify-self: end; width: 100%; }
 
-.preguntas { max-width: 820px; }
 .preguntas h2 { margin-bottom: 20px; }
-.preguntas details { border-top: 1px solid var(--linea); }
+.preguntas details { max-width: 820px; border-top: 1px solid var(--linea); }
 .preguntas details:last-child { border-bottom: 1px solid var(--linea); }
 .preguntas summary { padding: 16px 0; font-weight: 600; font-size: 20px; cursor: pointer; }
 .preguntas p { padding: 0 0 20px; color: var(--suave); }
@@ -239,9 +238,9 @@ dialog::backdrop { background: rgb(0 0 0 / .7); }
   .grilla { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .pasos ol, .trabajos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-@media (max-width: 700px) {
-  .barra { padding-block: 6px; font-size: 15px; }
-  .cabecera .logo img { width: 92px; }
+/* Menú con "Más": en la compu chica y en el celular no entran todos los links.
+   Se ven la primera categoría y Grabados; el resto lo arma comun.js adentro de "Más". */
+@media (max-width: 1240px) {
   .franja { gap: 12px; }
   .menu { gap: 0 18px; overflow: visible; }
   .menu .extra { display: none; }
@@ -253,13 +252,22 @@ dialog::backdrop { background: rgb(0 0 0 / .7); }
   .menu-mas a { line-height: 50px; border-block: 0; border-top: 1px solid var(--linea); }
   .menu-mas a:first-child { border-top: 0; }
   .menu-mas [aria-current] { border-bottom: 0; }
+}
+@media (min-width: 701px) and (max-width: 1240px) {
+  .menu-mas:not([hidden]) { left: calc(var(--margen) - 20px); right: auto; width: 280px; padding-inline: 20px; border: 1px solid var(--linea); border-top: 0; }
+}
+@media (max-width: 700px) {
+  .barra { padding-block: 6px; font-size: 15px; }
+  .cabecera .logo img { width: 92px; }
   .ver-pedido { padding: 0 6px 0 10px; }
   .flotante { right: 14px; bottom: 14px; justify-content: center; width: 56px; height: 56px; padding: 0; border-radius: 50%; box-shadow: 0 4px 14px rgb(0 0 0 / .45); }
   .flotante span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .flotante svg { width: 30px; height: 30px; }
   .portada { display: block; min-height: 780px; }
   .fotos { inset: 0 0 0; }
-  .fotos img { object-position: 90% 100%; }
+  /* La foto es apaisada: a lo alto de toda la portada solo entraría una franja y el mate quedaba cortado.
+     Más baja y apoyada abajo, entran el mate y el termo enteros; arriba se funde con el fondo. */
+  .fotos img { top: auto; height: min(100%, 160vw); object-position: 89% 100%; -webkit-mask-image: linear-gradient(transparent, #000 35%); mask-image: linear-gradient(transparent, #000 35%); }
   .fotos::after { background: linear-gradient(rgb(19 16 14 / .92), rgb(19 16 14 / .8) 45%, transparent 66%); }
   .portada-texto { width: auto; margin: 0 var(--margen); padding: 32px 0; }
   .horas { margin-top: 14px; }
