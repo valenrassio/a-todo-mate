@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel | A Todo Mate</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="img/icono.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+<p class="demo" id="demo" hidden>Muestra del panel. Los cambios se guardan y se ven solo en este navegador.</p>
+<header>
+<a href="index.html"><img src="img/logo.png" width="570" height="555" alt="A Todo Mate"></a>
+<nav id="secciones" aria-label="Panel" hidden><a href="#productos">Productos</a><a href="#categorias">Categorías</a><a href="#promocion">Promoción</a><a href="#grabados">Grabados</a><a href="#curado">Cómo curar</a><a href="#datos">Datos del local</a></nav>
+<a class="ver" href="index.html">Ver la página</a>
+<button type="button" class="salir" id="salir" hidden>Salir</button>
+</header>
+
+<main>
+<p class="cargando" id="cargando">Cargando…</p>
+
+<section id="s-entrar" hidden>
+<h1>Entrar al panel</h1>
+<p class="aviso-error" id="entrar-aviso" role="alert"></p>
+<form id="form-entrar" class="campos angosto">
+<label for="e-mail">Mail</label><input id="e-mail" type="email" autocomplete="username" required>
+<label for="e-clave">Clave</label><input id="e-clave" type="password" autocomplete="current-password" required>
+<button class="boton">Entrar</button>
+<button type="button" class="enlace" id="olvide">Me olvidé la clave</button>
+</form>
+<form id="form-recuperar" class="campos angosto" hidden>
+<p class="ayuda">Te mandamos un mail con un link para elegir una clave nueva.</p>
+<label for="r-mail">Mail</label><input id="r-mail" type="email" autocomplete="username" required>
+<button class="boton">Mandarme el mail</button>
+<button type="button" class="enlace" id="volver-entrar">Volver</button>
+</form>
+<form id="form-clave" class="campos angosto" hidden>
+<p class="ayuda">Elegí la clave con la que vas a entrar al panel. Mínimo 8 letras o números.</p>
+<label for="c-nueva">Clave nueva</label><input id="c-nueva" type="password" autocomplete="new-password" minlength="8" required>
+<button class="boton">Guardar clave y entrar</button>
+</form>
+</section>
+
+<section id="s-productos" hidden>
+<div class="titulo"><h1>Productos</h1><button type="button" class="boton" id="nuevo">Agregar producto</button></div>
+<p class="ayuda">Cambiá el precio directo en la lista. Si lo dejás vacío, la página muestra "Consultar precio". Con las flechas cambiás el orden en que aparecen.</p>
+<ul id="lista" class="lista"></ul>
+</section>
+
+<section id="s-categorias" hidden>
+<div class="titulo"><h1>Categorías</h1><button type="button" class="boton" id="nueva-categoria">Agregar categoría</button></div>
+<p class="ayuda">Son los filtros de la tienda, las fotos grandes del inicio y los links del menú, en este orden. En el celular, el menú muestra solo la primera.</p>
+<ul id="lista-categorias" class="lista"></ul>
+</section>
+
+<section id="s-promocion" hidden>
+<div class="titulo"><h1>Promoción</h1><a class="boton linea" href="index.html#ver-promo">Abrirlo en la página</a></div>
+<p class="ayuda" id="estado-promo" aria-live="polite"></p>
+<button type="button" class="boton linea" id="ir-celular">Ver cómo queda en un celular</button>
+<div class="con-celular">
+<form id="form-promo" class="campos">
+<label class="tilde"><input type="checkbox" id="promo-activa"> Promoción activa</label>
+<label for="promo-titulo">Título</label><input id="promo-titulo" required maxlength="40">
+<label for="promo-texto">Qué incluye</label><textarea id="promo-texto" rows="2"></textarea>
+<label for="promo-hasta">Último día (si lo dejás vacío, sigue hasta que la apagues)</label><input id="promo-hasta" type="date">
+<fieldset><legend>Productos y precio de promo</legend><div id="promo-productos"></div></fieldset>
+<button class="boton">Guardar promoción</button>
+</form>
+<div class="vista">
+<h2>Así se ve en un celular</h2>
+<div class="celular"><iframe id="celular" title="Vista previa del pop up en un celular" tabindex="-1" inert></iframe></div>
+<p class="ayuda" id="estado-celular" aria-live="polite"></p>
+</div>
+</div>
+</section>
+
+<section id="s-grabados" hidden>
+<div class="titulo"><h1>Grabados</h1><button type="button" class="boton" id="nuevo-grabado">Agregar foto</button></div>
+<p class="ayuda">Las fotos de trabajos de la página de grabados, cada una con una frase abajo. En el inicio, la primera va en "100% personalizado" y la segunda en la tarjeta de grabados.</p>
+<ul id="lista-grabados" class="lista"></ul>
+</section>
+
+<section id="s-curado" hidden>
+<div class="titulo"><h1>Cómo curar</h1><a class="boton linea" href="curado.html">Ver la página</a></div>
+<form id="form-curado" class="campos">
+<label for="curado-titulo">Título de la página</label><input id="curado-titulo" required maxlength="60">
+<label for="curado-bajada">Texto de arriba</label><textarea id="curado-bajada" rows="2"></textarea>
+<button class="boton">Guardar título</button>
+</form>
+<h2>Contenido</h2>
+<p class="ayuda">Textos, fotos y videos, uno abajo del otro en este orden.</p>
+<div class="acciones"><button type="button" class="boton" data-bloque="texto">Agregar texto</button><button type="button" class="boton" data-bloque="foto">Agregar foto</button><button type="button" class="boton" data-bloque="video">Agregar video</button></div>
+<ul id="lista-bloques" class="lista"></ul>
+</section>
+
+<section id="s-datos" hidden>
+<div class="titulo"><h1>Datos del local</h1></div>
+<form id="form-datos" class="campos">
+<label for="dato-whatsapp">WhatsApp que recibe los pedidos, sin 0 ni 15</label><input id="dato-whatsapp" inputmode="numeric" required>
+<label for="dato-aviso">Franja roja de arriba de la página</label><textarea id="dato-aviso" rows="2" aria-describedby="dato-aviso-ayuda"></textarea><p class="ayuda" id="dato-aviso-ayuda">Que sea corto, hasta 45 letras, para que en el celular entre en un renglón.</p>
+
+<fieldset><legend>Sucursales</legend>
+<p class="ayuda">Para la ubicación en el mapa: en Google Maps buscá el local, copiá el link de la barra de arriba (en la compu) y pegalo acá.</p>
+<div id="dato-locales"></div>
+<button type="button" class="boton linea" id="agregar-local">Agregar sucursal</button>
+</fieldset>
+
+<fieldset><legend>Las tres frases de abajo de la portada</legend><div id="dato-beneficios"></div></fieldset>
+
+<fieldset><legend>Preguntas frecuentes</legend>
+<div id="dato-preguntas"></div>
+<button type="button" class="boton linea" id="agregar-pregunta">Agregar pregunta</button>
+</fieldset>
+<p class="error" id="datos-error" role="alert"></p>
+<button class="boton">Guardar datos</button>
+</form>
+<div id="empezar" hidden>
+<h2>Empezar de nuevo</h2>
+<p class="ayuda">Borra todo lo que cambiaste en este panel y vuelve a los datos originales.</p>
+<button type="button" class="boton linea" id="restaurar">Deshacer todos los cambios</button>
+</div>
+</section>
+</main>
+
+<dialog id="editor" aria-labelledby="editor-titulo">
+<form id="form-producto" class="campos">
+<h2 id="editor-titulo"></h2>
+<label for="p-nombre">Nombre</label><input id="p-nombre" required maxlength="60">
+<label for="p-detalle">Descripción</label><textarea id="p-detalle" rows="2"></textarea>
+<label for="p-categoria">Categoría</label><select id="p-categoria"></select>
+<label for="p-precio">Precio (vacío: "Consultar precio")</label><input id="p-precio" inputmode="numeric" placeholder="Consultar precio">
+<span class="rotulo">Fotos. La primera es la que se ve en la página.</span>
+<ul id="p-fotos"></ul>
+<label class="boton linea subir">Subir fotos<input type="file" id="p-archivo" accept="image/*" multiple></label>
+<p class="error" id="p-error" role="alert"></p>
+<div class="acciones"><button class="boton">Guardar</button><button type="button" class="boton linea" data-cerrar>Cancelar</button><button type="button" class="borrar" id="borrar">Borrar producto</button></div>
+</form>
+</dialog>
+
+<dialog id="editor-item" aria-labelledby="item-titulo">
+<form id="form-item" class="campos">
+<h2 id="item-titulo"></h2>
+<div id="item-campos" class="campos"></div>
+<div id="item-medio" class="campos"></div>
+<p class="error" id="item-error" role="alert"></p>
+<div class="acciones"><button class="boton">Guardar</button><button type="button" class="boton linea" data-cerrar>Cancelar</button><button type="button" class="borrar" id="item-borrar">Borrar</button></div>
+</form>
+</dialog>
+<p id="mensaje" role="status"></p>
+<script src="js/config.js"></script>
+<script src="js/datos.js"></script>
+<script>const ORIGINAL = JSON.parse(JSON.stringify(DATOS));</script>
+<script src="js/comun.js" data-siguen="admin"></script>
+</body>
+</html>

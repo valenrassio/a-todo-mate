@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Productos | A Todo Mate (modelo)</title>
+<meta name="claude:search" content="Catálogo del modelo de página de A Todo Mate. Se suman productos y se arma un pedido para mandar por WhatsApp.">
+<meta name="robots" content="noindex">
+<meta name="description" content="Mates, termos, bombillas y canastas de A Todo Mate. Armá tu pedido y mandalo por WhatsApp.">
+<link rel="icon" href="img/icono.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+<p style="margin:0;padding:10px 20px;background:#faeed6;color:#13100e;font-size:16px;line-height:1.4;text-align:center">Modelo para revisar, todavía no es la página oficial. Algunas fotos son ilustrativas y los precios están a confirmar. <a href="admin.html" style="color:inherit;font-weight:600">Ver el panel de administrador</a></p>
+<p class="barra" data-aviso>Envíos a todo el país · Dos locales en Merlo</p>
+<header class="cabecera">
+<a class="escribinos" data-whatsapp href="#">Escribinos</a>
+<a class="logo" href="index.html"><img src="img/logo.png" width="570" height="555" alt="A Todo Mate, productos materos"></a>
+<a class="instagram" href="https://www.instagram.com/a__todo__mate/">Instagram</a>
+</header>
+<div class="franja">
+<nav class="menu" aria-label="Principal"><a class="extra" href="index.html">Inicio</a><a href="productos.html#mates">Mates</a><a class="extra" href="productos.html#termos">Termos</a><a class="extra" href="productos.html#bombillas">Bombillas</a><a class="extra" href="productos.html#canastas">Canastas</a><a href="grabados.html">Grabados</a><a class="extra" href="curado.html">Cómo curar</a><a class="extra" href="productos.html" aria-current="page">Ver todo</a><a class="extra" href="index.html#locales">Sucursales</a></nav>
+<button type="button" class="ver-pedido" data-pedido>Mi pedido <span data-cantidad>0</span></button>
+</div>
+
+<main>
+<section class="seccion tienda">
+<h1>Productos</h1>
+<p class="bajada">Agregá a tu pedido lo que te guste y mandalo por WhatsApp. El pago y el envío los arreglamos por el chat.</p>
+<nav class="filtros" id="filtros" aria-label="Categorías"><a href="#todos">Todos</a><a href="#mates">Mates</a><a href="#termos">Termos</a><a href="#bombillas">Bombillas</a><a href="#canastas">Canastas</a><a href="#empresas">Empresas</a></nav>
+<div class="grilla" data-productos="todos"></div>
+<p class="otra">¿Buscás otra cosa? <a data-whatsapp="Hola, busco algo que no vi en la página: " href="#">Preguntanos si lo tenemos</a></p>
+</section>
+</main>
+
+<footer class="pie">
+<div data-sucursales><h2>Sucursales</h2><a href="https://www.google.com/maps/search/?api=1&amp;query=Presb%C3%ADtero+Becerra+560+Merlo+San+Luis">Presbítero Becerra 560</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Avenida+del+Sol+426+Merlo+San+Luis">Av. del Sol 426</a><p>Merlo, San Luis</p></div>
+<div><h2>Catálogo</h2><a href="productos.html">Todos los productos</a><a href="grabados.html">Grabados</a><a href="curado.html">Cómo curar el mate</a><a href="index.html#como-pedir">Cómo pedir</a></div>
+<div><h2>Contacto</h2><a data-whatsapp href="#">WhatsApp <span data-numero>2664 757558</span></a><a href="https://www.instagram.com/a__todo__mate/">Instagram @a__todo__mate</a></div>
+</footer>
+<a class="flotante" data-whatsapp href="#"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.1 7.6c.3 0 .5.1.6.4l.7 1.6c.1.3 0 .6-.2.8l-.6.6c.5 1.1 1.4 2 2.5 2.5l.6-.6c.2-.2.5-.3.8-.2l1.6.7c.3.1.4.4.4.6v1.1c0 .5-.4.9-.9.9A6.7 6.7 0 0 1 8.1 9.4v-.9c0-.5.4-.9 1-.9z" fill="currentColor"/></svg><span>WhatsApp</span></a>
+<script src="js/config.js"></script>
+<script src="js/datos.js"></script>
+<script src="js/comun.js" data-siguen="contenido tienda aparecer"></script>
+</body>
+</html>
