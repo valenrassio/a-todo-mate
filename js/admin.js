@@ -372,7 +372,7 @@ conConfirmacion($('borrar'), 'Tocá de nuevo para borrarlo', () => {
   const { id, nombre } = actual;
   guardar(() => {
     DATOS.productos = DATOS.productos.filter((p) => p.id !== id);
-    DATOS.promo.productos = DATOS.promo.productos.filter((x) => x !== id);
+    DATOS.promos.forEach((pr) => { pr.productos = pr.productos.filter((x) => x.id !== id); });
   }, `${nombre} borrado`);
   $('editor').close();
 });
@@ -568,64 +568,144 @@ $('form-curado').addEventListener('submit', (e) => {
   guardar(() => { DATOS.curado.titulo = $('curado-titulo').value.trim(); DATOS.curado.bajada = $('curado-bajada').value.trim(); }, 'Título guardado');
 });
 
-/* ---------- Promoción ---------- */
+/* ---------- Promociones ---------- */
+
+let promoActual = null; // la que se está editando; null: una nueva
+const editandoPromo = () => !$('editor-promo').hidden;
+
+function estadoDe(promo) {
+  if (promoActiva(promo)) return 'Activa';
+  return promo.activa ? 'Vencida' : 'Apagada';
+}
+const fecha = (iso) => iso.split('-').reverse().join('/');
 
 function dibujarPromo() {
-  const { promo } = DATOS;
-  $('promo-activa').checked = promo.activa;
-  $('promo-titulo').value = promo.titulo;
-  $('promo-texto').value = promo.texto;
-  $('promo-hasta').value = promo.hasta || '';
-  $('promo-productos').replaceChildren(...DATOS.productos.filter((p) => !p.consulta).map((p) => crear(`
-    <div class="fila-promo" data-id="${esc(p.id)}">
-      <label class="tilde"><input type="checkbox" ${promo.productos.includes(p.id) ? 'checked' : ''}> ${esc(p.nombre)}</label>
-      <input inputmode="numeric" value="${miles(p.precioPromo)}" placeholder="Sin precio" aria-label="Precio de promo de ${esc(p.nombre)}">
-    </div>`)));
-  const cuantos = DATOS.productos.filter((p) => enPromo(p) && !p.oculto).length;
-  $('estado-promo').textContent = !promoActiva() ? 'Ahora está apagada: no aparecen el pop up ni los precios de promo.'
-    : cuantos ? `Ahora se ve en la página, con ${cuantos} ${cuantos === 1 ? 'producto' : 'productos'}.`
-      : 'Está activa, pero sin productos a la vista. No va a aparecer hasta que elijas alguno.';
+  const popup = DATOS.popup || { activo: true, segundos: 3 };
+  $('popup-activo').checked = popup.activo !== false;
+  $('popup-segundos').value = popup.segundos ?? 3;
+
+  $('lista-promos').replaceChildren(...DATOS.promos.map((promo, i) => {
+    const primero = DATOS.productos.find((p) => p.id === promo.productos[0]?.id);
+    const n = promo.productos.length;
+    return crearFila({
+      img: primero?.fotos[0]?.src || 'img/logo.png', titulo: promo.titulo || 'Sin título',
+      sub: `${estadoDe(promo)}${promo.hasta ? `, hasta el ${fecha(promo.hasta)}` : ''}. ${n} ${n === 1 ? 'producto' : 'productos'}`,
+      apagado: !promoActiva(promo), lista: DATOS.promos, i, alEditar: () => editarPromo(promo)
+    });
+  }));
+  if (!DATOS.promos.length) $('lista-promos').append(crear('<li class="vacia">Todavía no hay promociones. Tocá "Agregar promoción".</li>'));
+
+  const activas = promosActivas().filter((pr) => pr.productos.some((x) => DATOS.productos.find((p) => p.id === x.id && !p.oculto)));
+  $('estado-promo').textContent = !activas.length ? 'Ahora no hay promociones a la vista: no aparecen el pop up ni los precios de promo.'
+    : `Ahora se ${activas.length === 1 ? 've 1 promoción' : `ven ${activas.length} promociones`} en la página. `
+      + (popup.activo === false ? 'El pop up está apagado.' : `El pop up aparece a los ${popup.segundos ?? 3} segundos.`);
+
+  // Si se estaba editando una que ya no existe (la borraron desde otro lado), se cierra.
+  if (editandoPromo() && promoActual && !DATOS.promos.some((x) => x.id === promoActual.id)) cerrarPromo();
+  else if (editandoPromo() && promoActual) promoActual = DATOS.promos.find((x) => x.id === promoActual.id);
   verEnCelular();
 }
 
-// Lo que dice el formulario de la promo, esté guardado o no.
+function editarPromo(promo) {
+  promoActual = promo;
+  $('promo-editando').textContent = promo ? `Editar: ${promo.titulo}` : 'Promoción nueva';
+  $('promo-activa').checked = promo ? promo.activa : true;
+  $('promo-titulo').value = promo?.titulo || '';
+  $('promo-texto').value = promo?.texto || '';
+  $('promo-hasta').value = promo?.hasta || '';
+  $('promo-error').textContent = '';
+  $('borrar-promo').hidden = !promo;
+  $('promo-productos').replaceChildren(...DATOS.productos.filter((p) => !p.consulta).map((p) => {
+    const en = promo?.productos.find((x) => x.id === p.id);
+    const normal = p.precio == null ? 'Sin precio normal: no se ve tachado' : `Precio normal: ${plata.format(p.precio)}`;
+    return crear(`
+    <div class="fila-promo" data-id="${esc(p.id)}">
+      <div><label class="tilde"><input type="checkbox" ${en ? 'checked' : ''}> ${esc(p.nombre)}${p.oculto ? ' (no se ve en la página)' : ''}</label><span class="ayuda">${normal}</span></div>
+      <input inputmode="numeric" value="${miles(en?.precio)}" placeholder="Precio de promo" aria-label="Precio de promo de ${esc(p.nombre)}">
+    </div>`);
+  }));
+  $('editor-promo').hidden = false;
+  verEnCelular();
+  $('editor-promo').scrollIntoView();
+  $('promo-titulo').focus({ preventScroll: true });
+}
+
+function cerrarPromo() {
+  $('editor-promo').hidden = true;
+  promoActual = null;
+}
+
+// Lo que dice el formulario, esté guardado o no.
 function leerPromo() {
-  const filas = [...$('promo-productos').children].map((f) => {
+  const productos = [...$('promo-productos').children].map((f) => {
     const [tilde, campo] = f.querySelectorAll('input');
-    return { id: f.dataset.id, va: tilde.checked, precioPromo: aNumero(campo.value) };
-  });
-  const promo = {
+    return { id: f.dataset.id, va: tilde.checked, precio: aNumero(campo.value) };
+  }).filter((f) => f.va).map(({ id, precio }) => ({ id, precio }));
+  return {
+    id: promoActual?.id || 'promo-' + Date.now(),
     activa: $('promo-activa').checked,
     titulo: $('promo-titulo').value.trim(),
     texto: $('promo-texto').value.trim(),
     hasta: $('promo-hasta').value || null,
-    productos: filas.filter((f) => f.va).map((f) => f.id)
+    productos
   };
-  return { filas, promo };
+}
+
+// Las promos como quedarían si se guarda el formulario.
+function promosConFormulario() {
+  if (!editandoPromo()) return DATOS.promos;
+  const promo = leerPromo();
+  const i = DATOS.promos.findIndex((x) => x.id === promo.id);
+  return i < 0 ? [...DATOS.promos, promo] : DATOS.promos.map((x, j) => (j === i ? promo : x));
 }
 
 // El celular es la página real en chico: recibe el formulario cada vez que cambia algo.
 function verEnCelular() {
-  const { filas, promo } = leerPromo();
-  const productos = DATOS.productos.map((p) => ({ ...p, ...filas.find((f) => f.id === p.id) }));
-  $('celular').contentWindow?.postMessage({ promo, productos }, '*');
-  const resumen = ({ activa, titulo, texto, hasta, productos: ids }) => JSON.stringify([activa, titulo, texto, hasta, [...ids].sort()]);
-  const guardada = resumen(promo) === resumen(DATOS.promo)
-    && filas.every((f) => f.precioPromo === (DATOS.productos.find((p) => p.id === f.id).precioPromo ?? null));
-  const seVe = promoActiva(promo) && productos.some((p) => p.va && !p.oculto);
-  $('estado-celular').textContent = (seVe ? '' : 'Así, el pop up no aparece. ') + (guardada ? 'Es lo que está guardado.' : 'Todavía no lo guardaste.');
+  const promos = promosConFormulario();
+  $('celular').contentWindow?.postMessage({ promos, productos: DATOS.productos }, '*');
+  if (!editandoPromo()) return;
+  const promo = leerPromo();
+  const sinPrecio = promo.productos.filter((x) => x.precio == null).length;
+  const guardada = promoActual && JSON.stringify(promo) === JSON.stringify(promoActual);
+  const seVe = promoActiva(promo) && promo.productos.some((x) => x.precio != null && DATOS.productos.some((p) => p.id === x.id && !p.oculto));
+  $('estado-celular').textContent = (seVe ? '' : 'Así, esta promoción no aparece. ')
+    + (sinPrecio ? `${sinPrecio} ${sinPrecio === 1 ? 'producto elegido no tiene' : 'productos elegidos no tienen'} precio de promo. ` : '')
+    + (guardada ? 'Es lo que está guardado.' : 'Todavía no la guardaste.');
 }
 // La página del celular avisa cuando ya cargó sus datos y puede recibir el formulario.
 addEventListener('message', (e) => { if (e.source === $('celular').contentWindow && e.data === 'vista-lista') verEnCelular(); });
 $('ir-celular').addEventListener('click', () => document.querySelector('.vista').scrollIntoView());
 $('form-promo').addEventListener('input', verEnCelular);
-$('form-promo').addEventListener('submit', (e) => {
+$('nueva-promo').addEventListener('click', () => editarPromo(null));
+$('cerrar-promo').addEventListener('click', () => { cerrarPromo(); verEnCelular(); });
+
+$('form-promo').addEventListener('submit', async (e) => {
   e.preventDefault();
-  const { filas, promo } = leerPromo();
-  guardar(() => {
-    DATOS.promo = promo;
-    filas.forEach((f) => { const p = DATOS.productos.find((x) => x.id === f.id); if (p) p.precioPromo = f.precioPromo; });
-  }, 'Promoción guardada');
+  const promo = leerPromo();
+  if (!promo.titulo) { $('promo-error').textContent = 'Falta el título.'; return; }
+  if (!promo.productos.length) { $('promo-error').textContent = 'Elegí al menos un producto.'; return; }
+  const faltan = promo.productos.filter((x) => x.precio == null).map((x) => DATOS.productos.find((p) => p.id === x.id)?.nombre);
+  if (faltan.length) { $('promo-error').textContent = `Falta el precio de promo de ${faltan.join(', ')}.`; return; }
+  $('promo-error').textContent = '';
+  const listo = await guardar(() => {
+    const i = DATOS.promos.findIndex((x) => x.id === promo.id);
+    if (i < 0) DATOS.promos.push(promo); else DATOS.promos[i] = promo;
+  }, `${promo.titulo} guardada`);
+  if (listo) { cerrarPromo(); verEnCelular(); $('lista-promos').scrollIntoView({ block: 'nearest' }); }
+  else $('promo-error').textContent = 'No se guardó. Probá de nuevo.';
+});
+
+conConfirmacion($('borrar-promo'), 'Tocá de nuevo para borrarla', () => {
+  const { id, titulo } = promoActual;
+  cerrarPromo();
+  guardar(() => { DATOS.promos = DATOS.promos.filter((x) => x.id !== id); }, `${titulo} borrada`);
+});
+
+$('form-popup').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const segundos = Math.min(120, Math.max(0, Math.round(Number($('popup-segundos').value) || 0)));
+  const activo = $('popup-activo').checked;
+  guardar(() => { DATOS.popup = { activo, segundos }; }, activo ? `Pop up guardado: aparece a los ${segundos} segundos` : 'Pop up apagado');
 });
 
 /* ---------- Datos del local ---------- */

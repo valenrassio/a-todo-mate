@@ -58,8 +58,24 @@
 </section>
 
 <section id="s-promocion" hidden>
-<div class="titulo"><h1>Promoción</h1><a class="boton linea" href="index.html#ver-promo">Abrirlo en la página</a></div>
+<div class="titulo"><h1>Promociones</h1><button type="button" class="boton" id="nueva-promo">Agregar promoción</button></div>
 <p class="ayuda" id="estado-promo" aria-live="polite"></p>
+
+<form id="form-popup" class="campos caja">
+<h2>Pop up</h2>
+<label class="tilde"><input type="checkbox" id="popup-activo"> Mostrar el pop up con las promociones al entrar a la página</label>
+<label for="popup-segundos">Segundos que tarda en aparecer</label>
+<input id="popup-segundos" type="number" inputmode="numeric" min="0" max="120" step="1" required aria-describedby="popup-ayuda">
+<p class="ayuda" id="popup-ayuda">Se cuentan desde que la persona abre la página. Con 0 aparece enseguida. A cada persona le aparece una vez y vuelve a los 7 días, o antes si cambian las promociones.</p>
+<div class="acciones"><button class="boton">Guardar pop up</button><a class="boton linea" href="index.html#ver-promo">Abrirlo en la página</a></div>
+</form>
+
+<h2>Tus promociones</h2>
+<p class="ayuda">Pueden estar activas varias a la vez. Con las flechas cambiás el orden en que aparecen.</p>
+<ul id="lista-promos" class="lista"></ul>
+
+<div id="editor-promo" hidden>
+<h2 id="promo-editando"></h2>
 <button type="button" class="boton linea" id="ir-celular">Ver cómo queda en un celular</button>
 <div class="con-celular">
 <form id="form-promo" class="campos">
@@ -67,13 +83,17 @@
 <label for="promo-titulo">Título</label><input id="promo-titulo" required maxlength="40">
 <label for="promo-texto">Qué incluye</label><textarea id="promo-texto" rows="2"></textarea>
 <label for="promo-hasta">Último día (si lo dejás vacío, sigue hasta que la apagues)</label><input id="promo-hasta" type="date">
-<fieldset><legend>Productos y precio de promo</legend><div id="promo-productos"></div></fieldset>
-<button class="boton">Guardar promoción</button>
+<fieldset><legend>Productos y precio de promo</legend>
+<p class="ayuda">Si el producto tiene precio normal y el de promo es más bajo, la página muestra el normal tachado al lado.</p>
+<div id="promo-productos"></div></fieldset>
+<p class="error" id="promo-error" role="alert"></p>
+<div class="acciones"><button class="boton">Guardar promoción</button><button type="button" class="boton linea" id="cerrar-promo">Cerrar sin guardar</button><button type="button" class="borrar" id="borrar-promo">Borrar promoción</button></div>
 </form>
 <div class="vista">
 <h2>Así se ve en un celular</h2>
 <div class="celular"><iframe id="celular" title="Vista previa del pop up en un celular" tabindex="-1" inert></iframe></div>
 <p class="ayuda" id="estado-celular" aria-live="polite"></p>
+</div>
 </div>
 </div>
 </section>

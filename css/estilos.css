@@ -92,6 +92,9 @@ h3 { font-weight: 600; font-size: 20px; line-height: 1.25; }
 .abrir:hover img { transform: scale(1.04); }
 .etiqueta { position: absolute; top: 10px; left: 10px; padding: 0 10px; border-radius: 3px; background: var(--ladrillo); color: #fff; font-weight: 600; font-size: 16px; line-height: 30px; }
 .precio { margin-top: 4px; color: var(--dorado); font-weight: 700; font-size: 22px; line-height: 1.25; }
+/* Precio de antes de la promo: en gris, tachado y más chico, al lado del de ahora */
+.antes { margin-right: 4px; color: #a39887; font-weight: 500; font-size: .78em; text-decoration: line-through; text-decoration-thickness: 2px; }
+.promo-bloque + .promo-bloque { margin-top: 64px; }
 .producto .detalle { flex: 1; margin: 6px 0 16px; color: var(--suave); font-size: 17px; line-height: 1.4; }
 
 .pasos { padding: 64px max(var(--margen), (100% - 1240px) / 2); background: var(--ladrillo); color: #fff; }
@@ -198,6 +201,9 @@ dialog::backdrop { background: rgb(0 0 0 / .7); }
 .promo-mates strong, .promo-mates span { display: block; padding: 0 8px; line-height: 1.25; }
 .promo-mates strong { font-weight: 600; font-size: 17px; }
 .promo-mates span { margin-top: 2px; color: var(--dorado); font-weight: 700; font-size: 22px; }
+.promo-parte + .promo-parte { margin-top: 28px; padding-top: 24px; border-top: 1px solid rgb(255 255 255 / .3); }
+.promo h3 { font: 700 clamp(32px, 4vw, 44px)/1 var(--cartel); text-transform: uppercase; }
+.promo-mates .antes { color: #b8ad9c; }
 .promo-botones { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 
 /* Mi pedido */

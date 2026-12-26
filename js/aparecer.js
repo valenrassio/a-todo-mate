@@ -3,7 +3,7 @@
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
   const piezas = [...document.querySelectorAll(`
     .beneficios li, .categorias a, .producto, .trabajos figure, .bloque, .pasos li, .partida > *, .mapa, .preguntas details, .otra,
-    .seccion > h2:not(.oculto), .seccion > .bajada, .seccion > .boton, .pasos > h2, .pasos > .boton
+    .seccion > h2:not(.oculto), .seccion > .bajada, .promo-bloque > h2, .promo-bloque > .bajada, .seccion > .boton, .pasos > h2, .pasos > .boton
   `)].filter((el) => el.getBoundingClientRect().top >= innerHeight || el.closest('[hidden]'));
 
   const vigia = new IntersectionObserver((entradas) => {

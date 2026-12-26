@@ -16,14 +16,46 @@ function crear(html) {
   return t.content.firstElementChild;
 }
 
-function promoActiva({ activa, hasta } = DATOS.promo) {
+// Promociones: una promo vale si está activa y no pasó su último día.
+function promoActiva({ activa, hasta }) {
   const h = new Date();
   const hoy = [h.getFullYear(), h.getMonth() + 1, h.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
-  return activa && (!hasta || hoy <= hasta);
+  return Boolean(activa) && (!hasta || hoy <= hasta);
 }
-const enPromo = (p) => promoActiva() && DATOS.promo.productos.includes(p.id);
-const valor = (p) => (enPromo(p) && p.precioPromo != null ? p.precioPromo : p.precio);
+const promosActivas = (promos = DATOS.promos) => promos.filter(promoActiva);
+
+// La promo de un producto, con su precio. Si está en varias, la más barata.
+function promoDe(p, promos = DATOS.promos) {
+  let mejor = null;
+  promosActivas(promos).forEach((promo) => {
+    const item = promo.productos.find((x) => x.id === p.id);
+    if (!item) return;
+    const nuevo = { promo, precio: item.precio ?? null };
+    if (!mejor || (nuevo.precio != null && (mejor.precio == null || nuevo.precio < mejor.precio))) mejor = nuevo;
+  });
+  return mejor;
+}
+const enPromo = (p) => Boolean(promoDe(p));
+const valor = (p) => promoDe(p)?.precio ?? p.precio;
 const precio = (p) => (valor(p) == null ? 'Consultar precio' : plata.format(valor(p)));
+// Con promo y precio normal más alto: el de antes tachado en gris y al lado el de ahora.
+function precioHTML(p) {
+  const ahora = valor(p);
+  if (ahora == null || !enPromo(p) || p.precio == null || p.precio <= ahora) return esc(precio(p));
+  return `<s class="antes"><span class="oculto">Antes </span>${plata.format(p.precio)}</s> <span class="oculto">Ahora </span>${plata.format(ahora)}`;
+}
+
+// Datos guardados con el formato de antes (una sola promo y el precio de promo en cada producto).
+function actualizarFormato(d) {
+  if (!d || d.promos || !d.promo) return d;
+  const { promo, ...resto } = d;
+  resto.promos = [{
+    id: 'promo-1', activa: promo.activa, titulo: promo.titulo, texto: promo.texto, hasta: promo.hasta,
+    productos: promo.productos.map((id) => ({ id, precio: d.productos?.find((p) => p.id === id)?.precioPromo ?? null }))
+  }];
+  resto.productos = d.productos?.map(({ precioPromo, ...p }) => p);
+  return resto;
+}
 const fotoDe = (p) => p.fotos[0] || { src: 'img/logo.png', alt: '' };
 
 function linkWhatsapp(mensaje) {
@@ -40,7 +72,7 @@ const linkMapa =(l) => 'https://www.google.com/maps/search/?api=1&query=' + enco
 async function cargarDatos() {
   if (!CONECTADO) {
     try {
-      const guardado = JSON.parse(localStorage.getItem(CLAVE_ADMIN));
+      const guardado = actualizarFormato(JSON.parse(localStorage.getItem(CLAVE_ADMIN)));
       if (guardado) { Object.assign(DATOS, guardado); SITIO.desde = 'navegador'; }
     } catch (e) { /* sin cambios guardados */ }
     return;
@@ -54,7 +86,7 @@ async function cargarDatos() {
     if (!r.ok) throw new Error(r.status);
     const [fila] = await r.json();
     if (fila) {
-      Object.assign(DATOS, fila.datos);
+      Object.assign(DATOS, actualizarFormato(fila.datos));
       SITIO.desde = 'supabase';
       SITIO.actualizado = fila.actualizado;
     } else {

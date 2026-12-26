@@ -41,7 +41,7 @@ function crearTarjeta(p) {
     <article class="producto" data-categoria="${p.categoria}">
       <button type="button" class="abrir" aria-haspopup="dialog" aria-label="Ver ${esc(p.nombre)} en detalle">${enPromo(p) ? '<span class="etiqueta">Promo</span>' : ''}</button>
       <h3>${esc(p.nombre)}</h3>
-      <p class="precio">${precio(p)}</p>
+      <p class="precio">${precioHTML(p)}</p>
       <p class="detalle">${esc(p.detalle)}</p>
     </article>`);
   const abrir = el.querySelector('.abrir');
@@ -57,12 +57,19 @@ document.querySelectorAll('[data-productos]').forEach((grilla) => {
   grilla.append(...lista.map(crearTarjeta));
 });
 
-// Sección de promo del inicio. Si no hay promo, no aparece.
+// Promociones del inicio: una parte por cada promo activa con productos a la vista.
+// Un producto que está en varias va en la de su precio más bajo.
 const seccionPromo = document.getElementById('promo');
 if (seccionPromo) {
-  seccionPromo.hidden = !PRODUCTOS.some(enPromo);
-  seccionPromo.querySelector('h2').textContent = DATOS.promo.titulo;
-  seccionPromo.querySelector('.bajada').textContent = DATOS.promo.texto;
+  const bloques = promosActivas().map((promo) => {
+    const lista = PRODUCTOS.filter((p) => promoDe(p)?.promo === promo);
+    if (!lista.length) return null;
+    const bloque = crear(`<div class="promo-bloque" id="promo-${esc(promo.id)}"><h2>${esc(promo.titulo)}</h2><p class="bajada">${esc(promo.texto)}</p><div class="grilla"></div></div>`);
+    bloque.querySelector('.grilla').append(...lista.map(crearTarjeta));
+    return bloque;
+  }).filter(Boolean);
+  seccionPromo.replaceChildren(...bloques);
+  seccionPromo.hidden = !bloques.length;
 }
 
 // Ventanas: se cierran con la cruz, con Escape o tocando afuera.
@@ -84,8 +91,8 @@ function abrirDetalle(p) {
       <div class="ventana-fotos"><div class="ventana-foto"></div></div>
       <div class="ventana-datos">
         <h2>${esc(p.nombre)}</h2>
-        <p class="precio">${precio(p)}</p>
-        ${enPromo(p) ? `<p class="aviso">${esc(DATOS.promo.titulo)}. ${esc(DATOS.promo.texto)}</p>` : ''}
+        <p class="precio">${precioHTML(p)}</p>
+        ${enPromo(p) ? `<p class="aviso">${esc(promoDe(p).promo.titulo)}. ${esc(promoDe(p).promo.texto)}</p>` : ''}
         <p>${esc(p.detalle)}</p>
         ${p.categoria === 'mates' ? '<p>Lo grabamos con lo que quieras: nos lo contás en el pedido.</p>' : ''}
       </div>
@@ -147,7 +154,7 @@ document.querySelectorAll('[data-pedido]').forEach((b) => b.addEventListener('cl
 function crearLinea(p) {
   const el = crear(`
     <li data-id="${p.id}">
-      <div><strong>${esc(p.nombre)}</strong><span>${precio(p)}</span>
+      <div><strong>${esc(p.nombre)}</strong><span>${precioHTML(p)}</span>
         <div class="cantidad" role="group" aria-label="Cantidad de ${esc(p.nombre)}">
           <button type="button" aria-label="Sacar uno">&minus;</button><output></output><button type="button" aria-label="Sumar uno">+</button>
         </div>

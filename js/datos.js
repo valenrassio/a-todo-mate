@@ -59,27 +59,40 @@ const DATOS = {
     ]
   },
 
-  // Promoción: arma el pop up del inicio, la sección de promo y la etiqueta de cada producto.
+  // Pop up de promociones del inicio. segundos: cuánto tarda en aparecer después de que alguien entra.
+  popup: { activo: true, segundos: 3 },
+
+  // Promociones. Cada una arma su sección en el inicio, su parte del pop up y la etiqueta de sus productos.
   // activa: false la apaga. hasta: 'AAAA-MM-DD' la apaga sola al día siguiente; null, sin fecha.
-  promo: {
-    activa: true,
-    titulo: 'Promo navideña',
-    texto: 'Cada mate viene con bombilla pico de loro y grabado láser a elección.',
-    hasta: null,
-    productos: ['camionero-algarrobo', 'camionero-uruguayo', 'imperial-algarrobo', 'imperial-calabaza']
-  },
+  // productos: id y precio de promo (null: el de siempre). Si el producto tiene precio normal
+  // y es más alto, la página lo muestra tachado al lado.
+  // Los precios de ahora son los de Instagram, Navidad 2026.
+  promos: [
+    {
+      id: 'navidad-2026',
+      activa: true,
+      titulo: 'Promo navideña',
+      texto: 'Cada mate viene con bombilla pico de loro y grabado láser a elección.',
+      hasta: null,
+      productos: [
+        { id: 'imperial-calabaza', precio: 40000 },
+        { id: 'imperial-algarrobo', precio: 35000 },
+        { id: 'camionero-uruguayo', precio: 30000 },
+        { id: 'camionero-algarrobo', precio: 27000 }
+      ]
+    }
+  ],
 
   // precio: null muestra "Consultar precio".
-  // precioPromo: el que vale mientras la promo está activa. Los de ahora son los de Instagram, Navidad 2026.
   // oculto: true lo saca de la página sin borrarlo.
   // fotos: la primera es la de la tienda; todas se ven en la tarjeta de detalle.
   // categoria: el id de una de las categorías de arriba.
   // consulta: mensaje de WhatsApp. El producto se pregunta, no se agrega al pedido.
   productos: [
-    { id: 'imperial-calabaza', categoria: 'mates', nombre: 'Imperial de calabaza', detalle: 'Mate forrado, con virola cincelada.', precio: null, precioPromo: 40000, fotos: [{ src: 'img/local/imperial-calabaza.jpg', alt: 'Dos mates imperiales de calabaza color borravino, uno acostado que muestra la virola grabada' }] },
-    { id: 'imperial-algarrobo', categoria: 'mates', nombre: 'Imperial de algarrobo', detalle: 'Mate de madera, con guarda en la virola.', precio: null, precioPromo: 35000, fotos: [{ src: 'img/local/imperial-algarrobo.jpg', alt: 'Dos mates imperiales de algarrobo, uno acostado que muestra la virola grabada' }] },
-    { id: 'camionero-uruguayo', categoria: 'mates', nombre: 'Camionero uruguayo', detalle: 'Mate negro, de boca ancha y con patas.', precio: null, precioPromo: 30000, fotos: [{ src: 'img/local/camionero-uruguayo.jpg', alt: 'Dos mates camioneros negros, uno acostado con una escena de pesca grabada en la virola' }] },
-    { id: 'camionero-algarrobo', categoria: 'mates', nombre: 'Camionero de algarrobo', detalle: 'Mate de madera, de boca ancha.', precio: null, precioPromo: 27000, fotos: [{ src: 'img/local/camionero-algarrobo.jpg', alt: 'Dos mates camioneros de algarrobo, uno acostado que muestra la virola grabada' }] },
+    { id: 'imperial-calabaza', categoria: 'mates', nombre: 'Imperial de calabaza', detalle: 'Mate forrado, con virola cincelada.', precio: null, fotos: [{ src: 'img/local/imperial-calabaza.jpg', alt: 'Dos mates imperiales de calabaza color borravino, uno acostado que muestra la virola grabada' }] },
+    { id: 'imperial-algarrobo', categoria: 'mates', nombre: 'Imperial de algarrobo', detalle: 'Mate de madera, con guarda en la virola.', precio: null, fotos: [{ src: 'img/local/imperial-algarrobo.jpg', alt: 'Dos mates imperiales de algarrobo, uno acostado que muestra la virola grabada' }] },
+    { id: 'camionero-uruguayo', categoria: 'mates', nombre: 'Camionero uruguayo', detalle: 'Mate negro, de boca ancha y con patas.', precio: null, fotos: [{ src: 'img/local/camionero-uruguayo.jpg', alt: 'Dos mates camioneros negros, uno acostado con una escena de pesca grabada en la virola' }] },
+    { id: 'camionero-algarrobo', categoria: 'mates', nombre: 'Camionero de algarrobo', detalle: 'Mate de madera, de boca ancha.', precio: null, fotos: [{ src: 'img/local/camionero-algarrobo.jpg', alt: 'Dos mates camioneros de algarrobo, uno acostado que muestra la virola grabada' }] },
     { id: 'torpedo', categoria: 'mates', nombre: 'Torpedo', detalle: 'Hay lisos con trenza, cincelados y con pelo.', precio: null, fotos: [
       { src: 'img/local/torpedo-cincelado.jpg', alt: 'Mate torpedo de cuero cincelado con flores' },
       { src: 'img/local/torpedo-trenza.jpg', alt: 'Mate torpedo de cuero liso con una trenza al frente' },
