@@ -3,6 +3,6 @@
 // url: Project URL. clave: la "publishable" (o "anon"): es pública, va en la página a la vista de todos.
 // Nunca poner acá la "secret" ni la "service_role".
 const SUPABASE = {
-  url: '',
-  clave: ''
+  url: 'https://tyggcjhuonowtdhibvqp.supabase.co',
+  clave: 'sb_publishable_00A7Qovo6wk0BSNGYDgSyw_BnXwHCo6'
 };
